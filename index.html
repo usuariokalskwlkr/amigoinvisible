@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo invisible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* La configuración (nombres, semilla, código de Sara) está más abajo, en el script. */
+
+  :root{
+    --bg:#f6f1ea;
+    --ink:#1f2a24;
+    --muted:#6f766f;
+    --red:#b8322f;
+    --red-dark:#8f2421;
+    --green:#24513f;
+    --gold:#d9a441;
+    --card:#fffdf9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{width:100%;max-width:440px;padding:32px 24px;text-align:center;position:relative;z-index:2}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  h1{font-family:'Fraunces',serif;font-weight:700;font-size:34px;line-height:1.1;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:15px;line-height:1.5}
+
+  /* ---------- Copos de nieve ---------- */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .flake{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.8;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+
+  /* ---------- Regalo ---------- */
+  .stage{position:relative;height:300px;margin:36px auto 8px;width:220px;cursor:pointer}
+  .gift{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:180px;height:150px}
+  .gift.idle{animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+  .gift.shake{animation:shake .7s ease-in-out}
+  @keyframes shake{
+    0%,100%{transform:translateX(-50%) rotate(0)}
+    15%{transform:translateX(-50%) rotate(-7deg)}
+    30%{transform:translateX(-50%) rotate(6deg)}
+    45%{transform:translateX(-50%) rotate(-5deg)}
+    60%{transform:translateX(-50%) rotate(4deg)}
+    75%{transform:translateX(-50%) rotate(-2deg)}
+  }
+  .box{position:absolute;bottom:0;left:0;width:180px;height:120px;background:var(--red);border-radius:6px;
+       box-shadow:inset -18px 0 0 rgba(0,0,0,.08), 0 18px 30px -12px rgba(120,30,25,.45)}
+  .box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);background:var(--gold)}
+  .lid{position:absolute;bottom:112px;left:-8px;width:196px;height:38px;background:var(--red-dark);border-radius:6px;
+       transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1), opacity .9s;z-index:3}
+  .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);background:var(--gold)}
+  .bow{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:80px;height:40px}
+  .bow span{position:absolute;top:4px;width:38px;height:32px;border:9px solid var(--gold);border-radius:50% 50% 50% 50%}
+  .bow span:first-child{left:0;transform:rotate(-20deg)}
+  .bow span:last-child{right:0;transform:rotate(20deg)}
+  .bow i{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:16px;height:16px;background:var(--gold);border-radius:4px}
+  .gift.open .lid{transform:translate(70px,-170px) rotate(38deg);opacity:0}
+
+  .glow{position:absolute;left:50%;bottom:120px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;
+        background:radial-gradient(circle,rgba(255,226,150,.95),rgba(255,226,150,0) 70%);transition:all .8s ease-out;z-index:1}
+  .gift.open .glow{width:320px;height:320px;bottom:-40px}
+
+  /* ---------- Tarjeta con el nombre ---------- */
+  .card{position:absolute;left:50%;bottom:60px;width:200px;padding:22px 16px 20px;background:var(--card);border-radius:12px;
+        box-shadow:0 20px 40px -18px rgba(0,0,0,.35);transform:translate(-50%,0) scale(.4);opacity:0;z-index:2;
+        transition:transform 1s cubic-bezier(.2,1.4,.4,1) .35s, opacity .4s .35s}
+  .gift.open .card{transform:translate(-50%,-150px) scale(1);opacity:1}
+  .card small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .card strong{font-family:'Fraunces',serif;font-size:30px;line-height:1.1;color:var(--green);word-break:break-word}
+
+  .hint{font-size:14px;color:var(--muted);height:20px;transition:opacity .4s}
+  .after{opacity:0;transform:translateY(10px);transition:all .6s ease 1.4s;margin-top:150px}
+  .revealed .after{opacity:1;transform:none}
+  .revealed .hint{opacity:0}
+
+  /* ---------- Confeti ---------- */
+  .confetti{position:fixed;width:8px;height:14px;top:50%;left:50%;z-index:5;pointer-events:none;border-radius:2px}
+
+  /* ---------- Vista de Sara ---------- */
+  .list{margin-top:28px;text-align:left;background:var(--card);border-radius:14px;padding:6px 18px;
+        box-shadow:0 14px 30px -20px rgba(0,0,0,.3)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eee5d8;font-size:15px}
+  .row:last-child{border-bottom:none}
+  .row .arrow{color:var(--gold);font-size:13px}
+  .row b{font-weight:600}
+  .row .to{color:var(--green);font-weight:600;text-align:right}
+  .section-title{font-family:'Fraunces',serif;font-size:20px;margin:34px 0 4px;text-align:left}
+  .section-sub{font-size:13px;color:var(--muted);text-align:left;margin-bottom:4px}
+  .btn{font:inherit;font-size:13px;font-weight:500;border:1px solid #e2d7c6;background:#fff;color:var(--ink);
+       padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .2s}
+  .btn:hover{border-color:var(--green)}
+  .btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-main{display:inline-block;margin-top:22px;font-size:15px;padding:12px 22px;background:var(--green);color:#fff;border:none}
+  .check{margin-top:14px;font-size:13px;color:var(--green)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN
+   ---------------------------------------------------------
+   1. Escribe los nombres de quienes participan (Sara NO va aquí).
+   2. SEMILLA: cualquier palabra. Con la misma semilla y los mismos
+      nombres (en el mismo orden) el reparto es SIEMPRE el mismo,
+      lo abra quien lo abra y las veces que sea.
+      ⚠️ Si cambias la semilla, un nombre o el orden, el reparto cambia.
+   3. CODIGO_SARA: el enlace de Sara será  …/index.html?p=CODIGO_SARA
+   ========================================================= */
+const NOMBRES = ["Mirian", "Roberto", "Tatiana", "Sergio", "Abu Toni", "Álvaro", "Javier", "Sonia", "Luis"];
+const SEMILLA = "navidad-2026";
+const CODIGO_SARA = "sara-2026";
+const TITULO = "Amigo invisible";
+/* ========================================================= */
+
+
+/* ---------- Azar con semilla (siempre da el mismo resultado) ---------- */
+function hashStr(s){
+  let h = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++){
+    h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^= h >>> 16) >>> 0;
+}
+function rng(seed){
+  let a = seed;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* Reparto: algoritmo de Sattolo → forma un único círculo,
+   así a nadie le toca él mismo y todo el mundo regala y recibe una vez. */
+function repartir(){
+  const rand = rng(hashStr(SEMILLA + "|" + NOMBRES.join("|")));
+  const orden = NOMBRES.slice();
+  for (let i = orden.length - 1; i > 0; i--){
+    const j = Math.floor(rand() * i);
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+  }
+  const pares = {};
+  for (let i = 0; i < orden.length; i++) pares[orden[i]] = orden[(i + 1) % orden.length];
+  return pares;
+}
+
+/* Código personal de cada participante para su enlace */
+function codigoDe(nombre){
+  return hashStr(SEMILLA + "::" + nombre).toString(36).slice(0, 6);
+}
+
+/* ---------- Utilidades ---------- */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base = location.href.split("?")[0].split("#")[0];
+const params = new URLSearchParams(location.search);
+const p = (params.get("p") || "").trim();
+
+function nieve(){
+  const s = document.getElementById("snow");
+  for (let i = 0; i < 40; i++){
+    const f = document.createElement("div");
+    const size = Math.random() * 5 + 2;
+    f.className = "flake";
+    f.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${Math.random()*8+7}s;animation-delay:${-Math.random()*15}s;opacity:${Math.random()*.5+.3};box-shadow:0 0 2px rgba(0,0,0,.08)`;
+    s.appendChild(f);
+  }
+}
+
+function confeti(){
+  const colores = ["#b8322f","#d9a441","#24513f","#e8c9a0","#ffffff"];
+  for (let i = 0; i < 90; i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.background = colores[i % colores.length];
+    document.body.appendChild(c);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 160 + Math.random() * 260;
+    const x = Math.cos(ang) * dist, y = Math.sin(ang) * dist - 120;
+    c.animate([
+      { transform:"translate(-50%,-50%) rotate(0)", opacity:1 },
+      { transform:`translate(${x}px,${y}px) rotate(${Math.random()*720}deg)`, opacity:1, offset:.6 },
+      { transform:`translate(${x*1.1}px,${y + 300}px) rotate(${Math.random()*1080}deg)`, opacity:0 }
+    ], { duration:2200 + Math.random()*900, easing:"cubic-bezier(.2,.8,.3,1)", fill:"forwards" });
+    setTimeout(() => c.remove(), 3300);
+  }
+}
+
+/* Pinta un regalo; al tocarlo se abre y ejecuta onOpen */
+function regalo({ etiqueta, contenido, despues, onOpen }){
+  return `
+    <div class="stage" id="stage" role="button" aria-label="Abrir regalo">
+      <div class="gift idle" id="gift">
+        <div class="glow"></div>
+        <div class="card"><small>${etiqueta}</small><strong>${contenido}</strong></div>
+        <div class="box"></div>
+        <div class="lid"><div class="bow"><span></span><span></span><i></i></div></div>
+      </div>
+    </div>
+    <p class="hint">Toca el regalo para abrirlo</p>
+    <div class="after">${despues || ""}</div>`;
+}
+function activarRegalo(onOpen){
+  const stage = document.getElementById("stage");
+  const gift = document.getElementById("gift");
+  let abierto = false;
+  stage.addEventListener("click", () => {
+    if (abierto) return;
+    abierto = true;
+    gift.classList.remove("idle");
+    gift.classList.add("shake");
+    setTimeout(() => {
+      gift.classList.remove("shake");
+      gift.classList.add("open");
+      app.classList.add("revealed");
+      confeti();
+      if (onOpen) onOpen();
+    }, 700);
+  });
+}
+
+function copiar(btn, texto){
+  navigator.clipboard.writeText(texto).then(() => {
+    const t = btn.textContent;
+    btn.textContent = "Copiado";
+    btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = t; btn.classList.remove("ok"); }, 1600);
+  });
+}
+
+/* ---------- Vistas ---------- */
+function vistaInicio(){
+  app.innerHTML = `
+    <p class="eyebrow">${esc(TITULO)}</p>
+    <h1>Tu regalo te espera</h1>
+    <p class="sub">Abre el enlace personal que te han enviado para descubrir a quién le haces el regalo.</p>`;
+}
+
+function vistaParticipante(nombre, destino){
+  app.innerHTML = `
+    <p class="eyebrow">${esc(TITULO)}</p>
+    <h1>Hola, ${esc(nombre)}</h1>
+    <p class="sub">Tienes un regalo sin abrir.</p>
+    ${regalo({
+      etiqueta: "Te ha tocado",
+      contenido: esc(destino),
+      despues: `<p class="sub">Shhh… que no se entere nadie.</p>`
+    })}`;
+  activarRegalo();
+}
+
+function vistaSara(pares){
+  const filas = NOMBRES.map(n => `
+    <div class="row"><b>${esc(n)}</b><span class="arrow">regala a</span><span class="to">${esc(pares[n])}</span></div>`).join("");
+
+  const enlaces = NOMBRES.map(n => `
+    <div class="row"><b>${esc(n)}</b><button class="btn" data-link="${esc(base + "?p=" + codigoDe(n))}">Copiar enlace</button></div>`).join("");
+
+  // Comprobación automática: nadie se regala a sí mismo y todos reciben una vez
+  const receptores = new Set(Object.values(pares));
+  const ok = NOMBRES.every(n => pares[n] && pares[n] !== n) && receptores.size === NOMBRES.length;
+
+  app.innerHTML = `
+    <p class="eyebrow">${esc(TITULO)} · Organización</p>
+    <h1>Hola, Sara</h1>
+    <p class="sub">Aquí está el reparto completo para que compruebes que todo cuadra.</p>
+    ${regalo({
+      etiqueta: "Reparto",
+      contenido: `${NOMBRES.length} personas`,
+      despues: `
+        <div class="list">${filas}</div>
+        <p class="check">${ok ? "✓ Nadie se regala a sí mismo y cada persona recibe un único regalo." : "⚠️ Algo no cuadra en el reparto."}</p>`
+    })}
+    <h2 class="section-title">Enlaces para enviar</h2>
+    <p class="section-sub">Cada persona solo puede ver su propio regalo.</p>
+    <div class="list">${enlaces}</div>`;
+  activarRegalo();
+  app.querySelectorAll("[data-link]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); copiar(b, b.dataset.link); }));
+}
+
+function vistaError(){
+  app.innerHTML = `
+    <p class="eyebrow">${esc(TITULO)}</p>
+    <h1>Este enlace no es válido</h1>
+    <p class="sub">Revisa que lo hayas copiado entero o pide que te lo vuelvan a enviar.</p>`;
+}
+
+/* ---------- Arranque ---------- */
+nieve();
+if (NOMBRES.length < 2){
+  app.innerHTML = `<h1>Faltan nombres</h1><p class="sub">Añade al menos dos nombres en NOMBRES.</p>`;
+} else {
+  const pares = repartir();
+  if (!p) vistaInicio();
+  else if (p === CODIGO_SARA) vistaSara(pares);
+  else {
+    const nombre = NOMBRES.find(n => codigoDe(n) === p);
+    nombre ? vistaParticipante(nombre, pares[nombre]) : vistaError();
+  }
+}
+</script>
+</body>
+</html>
